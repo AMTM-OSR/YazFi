@@ -2992,6 +2992,11 @@ Firewall_ParentalControl()
 		do
 			iptables -I "$FWRD" -i wl+ -o "$IFACE_OUT" -m mac --mac-source "$MAC" -m comment --comment "parental control block" -j "$LGRJT"
 		done
+
+		for IP in $(ip neigh show | grep -i "lladdr $MAC" | awk '{print $1}')
+		do
+			conntrack -D -s "$IP" >/dev/null 2>&1
+		done
 	done
 }
 
