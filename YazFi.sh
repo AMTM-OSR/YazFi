@@ -1692,6 +1692,11 @@ Conf_FixBlanks()
 	for IFACEBLANK in $IFACELIST_FULL
 	do
 		IFACETMPBLANK="$(Get_Iface_Var "$IFACEBLANK")"
+		if [ -z "$IFACETMPBLANK" ]
+		then
+			Print_Output true "Could not get the setting name for $IFACEBLANK, skipping it" "$WARN"
+			continue
+		fi
 		IPADDRTMPBLANK=""
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_IPADDR")" ]
@@ -1802,7 +1807,7 @@ Conf_FixBlanks()
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_TWOWAYTOGUEST_MODE")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_TWOWAYTOGUEST_MODE=/${IFACETMPBLANK}_TWOWAYTOGUEST_MODE=NAT/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_TWOWAYTOGUEST_MODE=$/${IFACETMPBLANK}_TWOWAYTOGUEST_MODE=NAT/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_TWOWAYTOGUEST_MODE is blank, setting to NAT" "$WARN"
 		fi
 
@@ -1814,7 +1819,7 @@ Conf_FixBlanks()
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_ONEWAYTOGUEST_MODE")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_ONEWAYTOGUEST_MODE=/${IFACETMPBLANK}_ONEWAYTOGUEST_MODE=NAT/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_ONEWAYTOGUEST_MODE=$/${IFACETMPBLANK}_ONEWAYTOGUEST_MODE=NAT/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_ONEWAYTOGUEST_MODE is blank, setting to NAT" "$WARN"
 		fi
 
@@ -1842,6 +1847,11 @@ Conf_Validate()
 	for IFACE in $IFACELIST_FULL
 	do
 		IFACETMP="$(Get_Iface_Var "$IFACE")"
+		if [ -z "$IFACETMP" ]
+		then
+			Print_Output true "Could not get the setting name for $IFACE, skipping it" "$WARN"
+			continue
+		fi
 		IPADDRTMP=""
 		REDIRECTTMP=""
 		IFACE_PASS=true
