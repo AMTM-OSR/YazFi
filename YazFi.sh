@@ -1692,6 +1692,11 @@ Conf_FixBlanks()
 	for IFACEBLANK in $IFACELIST_FULL
 	do
 		IFACETMPBLANK="$(Get_Iface_Var "$IFACEBLANK")"
+		if [ -z "$IFACETMPBLANK" ]
+		then
+			Print_Output true "Could not get the setting name for $IFACEBLANK, skipping it" "$WARN"
+			continue
+		fi
 		IPADDRTMPBLANK=""
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_IPADDR")" ]
@@ -1705,19 +1710,19 @@ Conf_FixBlanks()
 				COUNTER="$((COUNTER + 1))"
 			done
 
-			sed -i -e "s/${IFACETMPBLANK}_IPADDR=/${IFACETMPBLANK}_IPADDR=${IPADDRTMPBLANK}.0/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_IPADDR=$/${IFACETMPBLANK}_IPADDR=${IPADDRTMPBLANK}.0/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_IPADDR is blank, setting to next available subnet" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_DHCPSTART")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_DHCPSTART=/${IFACETMPBLANK}_DHCPSTART=2/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_DHCPSTART=$/${IFACETMPBLANK}_DHCPSTART=2/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_DHCPSTART is blank, setting to 2" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_DHCPEND")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_DHCPEND=/${IFACETMPBLANK}_DHCPEND=254/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_DHCPEND=$/${IFACETMPBLANK}_DHCPEND=254/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_DHCPEND is blank, setting to 254" "$WARN"
 		fi
 
@@ -1731,7 +1736,7 @@ Conf_FixBlanks()
 			if grep -q "${IFACETMPBLANK}_DHCPLEASE=" "$SCRIPT_CONF"
 			then
 				OUTmsg="is blank, setting to $DHCP_LEASE_VAL seconds"
-				sed -i -e "s/${IFACETMPBLANK}_DHCPLEASE=/${IFACETMPBLANK}_DHCPLEASE=${DHCP_LEASE_VAL}/" "$SCRIPT_CONF"
+				sed -i -e "s/^${IFACETMPBLANK}_DHCPLEASE=$/${IFACETMPBLANK}_DHCPLEASE=${DHCP_LEASE_VAL}/" "$SCRIPT_CONF"
 			else
 				OUTmsg="is not found."
 				NUMLINE="$(grep -n "${IFACETMPBLANK}_DHCPEND=" "$SCRIPT_CONF" | awk -F ':' '{print $1}')"
@@ -1748,10 +1753,10 @@ Conf_FixBlanks()
 		then
 			if [ -n "$(eval echo '$'"${IFACETMPBLANK}_IPADDR")" ]
 			then
-				sed -i -e "s/${IFACETMPBLANK}_DNS1=/${IFACETMPBLANK}_DNS1=$(eval echo '$'"${IFACETMPBLANK}_IPADDR" | cut -f1-3 -d".").$(echo "$LAN_IPaddr" | cut -f4 -d".")/" "$SCRIPT_CONF"
+				sed -i -e "s/^${IFACETMPBLANK}_DNS1=$/${IFACETMPBLANK}_DNS1=$(eval echo '$'"${IFACETMPBLANK}_IPADDR" | cut -f1-3 -d".").$(echo "$LAN_IPaddr" | cut -f4 -d".")/" "$SCRIPT_CONF"
 				Print_Output false "${IFACETMPBLANK}_DNS1 is blank, setting to $(eval echo '$'"${IFACETMPBLANK}_IPADDR" | cut -f1-3 -d".").$(echo "$LAN_IPaddr" | cut -f4 -d".")" "$WARN"
 			else
-				sed -i -e "s/${IFACETMPBLANK}_DNS1=/${IFACETMPBLANK}_DNS1=$IPADDRTMPBLANK.$(echo "$LAN_IPaddr" | cut -f4 -d".")/" "$SCRIPT_CONF"
+				sed -i -e "s/^${IFACETMPBLANK}_DNS1=$/${IFACETMPBLANK}_DNS1=$IPADDRTMPBLANK.$(echo "$LAN_IPaddr" | cut -f4 -d".")/" "$SCRIPT_CONF"
 				Print_Output false "${IFACETMPBLANK}_DNS1 is blank, setting to $IPADDRTMPBLANK.$(echo "$LAN_IPaddr" | cut -f4 -d".")" "$WARN"
 			fi
 		fi
@@ -1760,67 +1765,67 @@ Conf_FixBlanks()
 		then
 			if [ -n "$(eval echo '$'"${IFACETMPBLANK}_IPADDR")" ]
 			then
-				sed -i -e "s/${IFACETMPBLANK}_DNS2=/${IFACETMPBLANK}_DNS2=$(eval echo '$'"${IFACETMPBLANK}_IPADDR" | cut -f1-3 -d".").$(echo "$LAN_IPaddr" | cut -f4 -d".")/" "$SCRIPT_CONF"
+				sed -i -e "s/^${IFACETMPBLANK}_DNS2=$/${IFACETMPBLANK}_DNS2=$(eval echo '$'"${IFACETMPBLANK}_IPADDR" | cut -f1-3 -d".").$(echo "$LAN_IPaddr" | cut -f4 -d".")/" "$SCRIPT_CONF"
 				Print_Output false "${IFACETMPBLANK}_DNS2 is blank, setting to $(eval echo '$'"${IFACETMPBLANK}_IPADDR" | cut -f1-3 -d".").$(echo "$LAN_IPaddr" | cut -f4 -d".")" "$WARN"
 			else
-				sed -i -e "s/${IFACETMPBLANK}_DNS2=/${IFACETMPBLANK}_DNS2=$IPADDRTMPBLANK.$(echo "$LAN_IPaddr" | cut -f4 -d".")/" "$SCRIPT_CONF"
+				sed -i -e "s/^${IFACETMPBLANK}_DNS2=$/${IFACETMPBLANK}_DNS2=$IPADDRTMPBLANK.$(echo "$LAN_IPaddr" | cut -f4 -d".")/" "$SCRIPT_CONF"
 				Print_Output false "${IFACETMPBLANK}_DNS2 is blank, setting to $IPADDRTMPBLANK.$(echo "$LAN_IPaddr" | cut -f4 -d".")" "$WARN"
 			fi
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_FORCEDNS")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_FORCEDNS=/${IFACETMPBLANK}_FORCEDNS=false/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_FORCEDNS=$/${IFACETMPBLANK}_FORCEDNS=false/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_FORCEDNS is blank, setting to false" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_ALLOWINTERNET")" ]
 		then
 			ALLOWINTERNETTMP="true"
-			sed -i -e "s/${IFACETMPBLANK}_ALLOWINTERNET=/${IFACETMPBLANK}_ALLOWINTERNET=true/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_ALLOWINTERNET=$/${IFACETMPBLANK}_ALLOWINTERNET=true/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_ALLOWINTERNET is blank, setting to true" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_REDIRECTALLTOVPN")" ]
 		then
 			REDIRECTTMP="false"
-			sed -i -e "s/${IFACETMPBLANK}_REDIRECTALLTOVPN=/${IFACETMPBLANK}_REDIRECTALLTOVPN=false/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_REDIRECTALLTOVPN=$/${IFACETMPBLANK}_REDIRECTALLTOVPN=false/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_REDIRECTALLTOVPN is blank, setting to false" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_VPNCLIENTNUMBER")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_VPNCLIENTNUMBER=/${IFACETMPBLANK}_VPNCLIENTNUMBER=1/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_VPNCLIENTNUMBER=$/${IFACETMPBLANK}_VPNCLIENTNUMBER=1/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_VPNCLIENTNUMBER is blank, setting to 1" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_TWOWAYTOGUEST")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_TWOWAYTOGUEST=/${IFACETMPBLANK}_TWOWAYTOGUEST=false/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_TWOWAYTOGUEST=$/${IFACETMPBLANK}_TWOWAYTOGUEST=false/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_TWOWAYTOGUEST is blank, setting to false" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_TWOWAYTOGUEST_MODE")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_TWOWAYTOGUEST_MODE=/${IFACETMPBLANK}_TWOWAYTOGUEST_MODE=NAT/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_TWOWAYTOGUEST_MODE=$/${IFACETMPBLANK}_TWOWAYTOGUEST_MODE=NAT/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_TWOWAYTOGUEST_MODE is blank, setting to NAT" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_ONEWAYTOGUEST")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_ONEWAYTOGUEST=/${IFACETMPBLANK}_ONEWAYTOGUEST=false/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_ONEWAYTOGUEST=$/${IFACETMPBLANK}_ONEWAYTOGUEST=false/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_ONEWAYTOGUEST is blank, setting to false" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_ONEWAYTOGUEST_MODE")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_ONEWAYTOGUEST_MODE=/${IFACETMPBLANK}_ONEWAYTOGUEST_MODE=NAT/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_ONEWAYTOGUEST_MODE=$/${IFACETMPBLANK}_ONEWAYTOGUEST_MODE=NAT/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_ONEWAYTOGUEST_MODE is blank, setting to NAT" "$WARN"
 		fi
 
 		if [ -z "$(eval echo '$'"${IFACETMPBLANK}_CLIENTISOLATION")" ]
 		then
-			sed -i -e "s/${IFACETMPBLANK}_CLIENTISOLATION=/${IFACETMPBLANK}_CLIENTISOLATION=false/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMPBLANK}_CLIENTISOLATION=$/${IFACETMPBLANK}_CLIENTISOLATION=false/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMPBLANK}_CLIENTISOLATION is blank, setting to false" "$WARN"
 		fi
 	done
@@ -1842,6 +1847,11 @@ Conf_Validate()
 	for IFACE in $IFACELIST_FULL
 	do
 		IFACETMP="$(Get_Iface_Var "$IFACE")"
+		if [ -z "$IFACETMP" ]
+		then
+			Print_Output true "Could not get the setting name for $IFACE, skipping it" "$WARN"
+			continue
+		fi
 		IPADDRTMP=""
 		REDIRECTTMP=""
 		IFACE_PASS=true
@@ -1850,7 +1860,7 @@ Conf_Validate()
 		if [ -z "$(eval echo '$'"${IFACETMP}_ENABLED")" ]
 		then
 			IFACE_ENABLED=false
-			sed -i -e "s/${IFACETMP}_ENABLED=/${IFACETMP}_ENABLED=false/" "$SCRIPT_CONF"
+			sed -i -e "s/^${IFACETMP}_ENABLED=$/${IFACETMP}_ENABLED=false/" "$SCRIPT_CONF"
 			Print_Output false "${IFACETMP}_ENABLED is blank, setting to false" "$WARN"
 		elif ! Validate_TrueFalse "${IFACETMP}_ENABLED" "$(eval echo '$'"${IFACETMP}_ENABLED")"
 		then
