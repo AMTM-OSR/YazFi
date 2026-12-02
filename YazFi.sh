@@ -2149,7 +2149,7 @@ NetworkMap_Generate_JSON()
 
 				if [ -z "$LEASE_IP" ]
 				then IPMETHOD="Static"
-				elif [ -n "$RESERVED_IP" ]
+				elif [ "$RESERVED_IP" = "$IP" ]
 				then IPMETHOD="Manual"
 				else IPMETHOD="DHCP"
 				fi
