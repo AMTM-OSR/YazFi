@@ -2072,10 +2072,12 @@ NetworkMap_Config_Enabled()
 
 Get_Reserved_IP()
 {
+	local SUBNET="$(eval echo '$'"$(Get_Iface_Var "$2")_IPADDR" | cut -f1-3 -d".")"
 	{
 		sed -n 's/^dhcp-host=//p' /etc/dnsmasq.conf
 		sed -n 's/^dhcp-hostsfile=\([^ ]*\).*/\1/p' /etc/dnsmasq.conf | xargs cat 2>/dev/null
-	} | grep -i "$1" | tr ',' '\n' | grep -E '^([0-9]{1,3}\.){3}[0-9]{1,3}$' | head -n 1
+	} | grep -i "$1" | tr ',' '\n' | grep -E '^([0-9]{1,3}\.){3}[0-9]{1,3}$' | \
+	awk -F'.' -v s="$SUBNET" '$1"."$2"."$3 == s { print; exit }'
 }
 
 NetworkMap_JSON_Escape()
@@ -2141,7 +2143,7 @@ NetworkMap_Generate_JSON()
 						tolower($5) == tolower(m) { print $1; exit }
 					')"
 				fi
-				RESERVED_IP="$(Get_Reserved_IP "$MAC")"
+				RESERVED_IP="$(Get_Reserved_IP "$MAC" "$IFACE")"
 				[ -n "$IP" ] || IP="$RESERVED_IP"
 				[ -z "$IP" ] && continue
 
@@ -4838,7 +4840,7 @@ Menu_Status()
 						FOUND_IPADDR="$(grep -i "$GUEST_MACADDR" "$DNSMASQ_LEASES" | awk '{print $3}')"
 						GUEST_IPADDR="$(grep -i "$GUEST_MACADDR" "$DNSMASQ_LEASES" | eval "$NOT_LANIP" | awk '{print $3}')"
 					fi
-					[ -z "$GUEST_IPADDR" ] && GUEST_IPADDR="$(Get_Reserved_IP "$GUEST_MACADDR" | eval "$NOT_LANIP")"
+					[ -z "$GUEST_IPADDR" ] && GUEST_IPADDR="$(Get_Reserved_IP "$GUEST_MACADDR" "$IFACE")"
 
 					if [ -n "$GUEST_IPADDR" ]
 					then
